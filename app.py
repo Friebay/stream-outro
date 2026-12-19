@@ -135,16 +135,36 @@ def find_person_with_most_unique_mentions(chat_file_path):
         return None, 0, None
 
 
+def load_config(config_path: str = "data/config.json"):
+    default_config = {
+        "song": "static/name/songs/better.mp3",
+        "start_seconds": 3,
+    }
+    if not os.path.exists(config_path):
+        return default_config
+    with open(config_path, "r", encoding="utf-8") as f:
+        data = json.load(f)
+    return {
+        "song": data.get("song", default_config["song"]),
+        "start_seconds": data.get("start_seconds", default_config["start_seconds"]),
+    }
+
+
 def get_newest_chat_file(chat_file_folder: str):
-    chat_files = os.listdir(chat_file_folder)
-    chat_files = [file for file in chat_files if file.endswith(".jsonl")]
+    latest_path = os.path.join(chat_file_folder, "latest.jsonl")
+    if os.path.exists(latest_path):
+        return latest_path
+
+    chat_files = [
+        file for file in os.listdir(chat_file_folder) if file.endswith(".jsonl")
+    ]
 
     if not chat_files:
         return None
 
-    newest_chat_file = max(
-        chat_files, key=lambda x: os.path.getmtime(os.path.join(chat_file_folder, x))
-    )
+    # Sort by filename timestamp (e.g. pauldemiko_chat_log_YYYYMMDD_HHMMSS.jsonl)
+    # instead of os.path.getmtime(), which resets on git checkout in CI.
+    newest_chat_file = max(chat_files)
     return os.path.join(chat_file_folder, newest_chat_file)
 
 
@@ -344,6 +364,7 @@ def outro():
 
             user_emote_counts[username] += len(found_emotes)
 
+    config = load_config()
     person_who_typed_the_most_emotes = max(user_emote_counts, key=user_emote_counts.get)
 
     return render_template(
@@ -361,6 +382,8 @@ def outro():
         chatters=chatters,
         follower_amount=0,
         person_who_was_mentioned_the_most_times=most_mentioned,
+        song_path=config["song"],
+        song_start_seconds=config["start_seconds"],
     )
 
 

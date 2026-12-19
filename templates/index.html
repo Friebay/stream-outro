@@ -127,9 +127,9 @@
     <div class="screen" id="black-screen8"></div>
 
     <div class="screen" id="screen11">
-        <p class="medium-text">Prisijunkite prie</p>
-        <p class="big-text">„Discord“ bendruomenės!</p>
-        <p class="medium-text">Nuoroda „Twitch“ aprašyme</p>
+        <p class="medium-text">deMiko „Discord“ bendruomenė!</p>
+        <p class="big-text">Stare</p>
+        <p class="medium-text">mhm</p>
     </div>
 
     <!--
@@ -155,13 +155,13 @@
     </div>
 
     <audio id="backgroundMusic" preload="auto">
-        <source src="static/name/songs/think.mp3" type="audio/mp3">
+        <source src="{{ song_path }}" type="audio/mp3">
     </audio>
 
     <script>
-        // Start audio playback from 35 seconds
+        // Start audio playback from configured timestamp
         const audio = document.getElementById("backgroundMusic");
-        audio.currentTime = 6;
+        audio.currentTime = {{ song_start_seconds }};
         audio.play();
 
         // Define the sequence of screens with their durations in milliseconds
@@ -226,7 +226,7 @@
                     audio.volume = 0.30;
 
                     // Set the time and play
-                    audio.currentTime = 6;
+                    audio.currentTime = {{ song_start_seconds }};
 
                     // Play with error handling
                     const playPromise = audio.play();
