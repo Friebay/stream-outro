@@ -236,12 +236,14 @@ def outro():
     with open(emotes_file_path, "r", encoding="utf-8") as emotes_file:
         csv_reader = csv.DictReader(emotes_file)
         for row in csv_reader:
-            emote_names.add(row["Emote"])
+            if not row["Emote"].isdigit():
+                emote_names.add(row["Emote"])
 
     with open(emotes_default_file_path, "r", encoding="utf-8") as emotes_default_file:
         csv_reader = csv.DictReader(emotes_default_file)
         for row in csv_reader:
-            emote_names.add(row["Emote Name"])
+            if not row["Emote Name"].isdigit():
+                emote_names.add(row["Emote Name"])
 
     # Compile a regular expression pattern to match emotes
     emote_pattern = re.compile(
@@ -278,16 +280,18 @@ def outro():
     with open(emotes_file_path, "r", encoding="utf-8") as emotes_file:
         csv_reader = csv.DictReader(emotes_file)
         for row in csv_reader:
-            emote_data[row["Emote"]] = {"name": row["Emote"], "webp": row["Image URL"]}
+            if not row["Emote"].isdigit():
+                emote_data[row["Emote"]] = {"name": row["Emote"], "webp": row["Image URL"]}
 
     # Load emotes from emotes_default.csv
     with open(emotes_default_file_path, "r", encoding="utf-8") as emotes_default_file:
         csv_reader = csv.DictReader(emotes_default_file)
         for row in csv_reader:
-            emote_data[row["Emote Name"]] = {
-                "name": row["Emote Name"],
-                "webp": row["Image URL"],
-            }
+            if not row["Emote Name"].isdigit():
+                emote_data[row["Emote Name"]] = {
+                    "name": row["Emote Name"],
+                    "webp": row["Image URL"],
+                }
 
     # Compile a regular expression pattern to match emotes
     emote_pattern = re.compile(
@@ -341,12 +345,14 @@ def outro():
     with open(emotes_file_path, "r", encoding="utf-8") as emotes_file:
         csv_reader = csv.DictReader(emotes_file)
         for row in csv_reader:
-            emote_names.add(row["Emote"])
+            if not row["Emote"].isdigit():
+                emote_names.add(row["Emote"])
 
     with open(emotes_default_file_path, "r", encoding="utf-8") as emotes_default_file:
         csv_reader = csv.DictReader(emotes_default_file)
         for row in csv_reader:
-            emote_names.add(row["Emote Name"])
+            if not row["Emote Name"].isdigit():
+                emote_names.add(row["Emote Name"])
 
     emote_pattern = re.compile(
         r"\b(" + "|".join(re.escape(emote) for emote in emote_names) + r")\b"
@@ -365,6 +371,10 @@ def outro():
             user_emote_counts[username] += len(found_emotes)
 
     config = load_config()
+    song_path = config["song"]
+    song_version = (
+        int(os.path.getmtime(song_path)) if os.path.exists(song_path) else 0
+    )
     person_who_typed_the_most_emotes = max(user_emote_counts, key=user_emote_counts.get)
 
     return render_template(
@@ -382,8 +392,9 @@ def outro():
         chatters=chatters,
         follower_amount=0,
         person_who_was_mentioned_the_most_times=most_mentioned,
-        song_path=config["song"],
+        song_path=song_path,
         song_start_seconds=config["start_seconds"],
+        song_version=song_version,
     )
 
 
